@@ -1,20 +1,34 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# 📋 Khảo Sát Khóa Học AI Thực Tế
 
-# Run and deploy your AI Studio app
+Trang khảo sát học viên – gửi kết quả thẳng về Gmail, deploy trên Vercel.
 
-This contains everything you need to run your app locally.
+## 🚀 Deploy lên Vercel (3 bước)
 
-View your app in AI Studio: https://ai.studio/apps/211ede37-8cf3-459f-9f48-63dae0dec4a0
+### Bước 1: Push lên GitHub
+```bash
+git init
+git add .
+git commit -m "init: survey app"
+git remote add origin https://github.com/YOUR_USERNAME/ai-survey.git
+git push -u origin main
+```
 
-## Run Locally
+### Bước 2: Import vào Vercel
+1. Vào [vercel.com](https://vercel.com) → **Add New Project**
+2. Chọn repo vừa tạo
+3. Vercel tự detect framework là Vite → nhấn **Deploy**
 
-**Prerequisites:**  Node.js
+### Bước 3: Thêm Environment Variables
+Trong Vercel Dashboard → Settings → **Environment Variables**, thêm:
 
+| Key | Value |
+|-----|-------|
+| `SMTP_USER` | `toaiking@gmail.com` |
+| `SMTP_PASS` | `tvcr ceze zsao boqq` |
+| `RECEIVER_EMAIL` | `toaiking@gmail.com` |
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+→ Nhấn **Redeploy** để áp dụng.
+
+## ✅ Kết quả
+- Học viên điền form → nhấn gửi → email đến `toaiking@gmail.com` ngay lập tức
+- Dashboard giảng viên xem tất cả phản hồi (footer của trang)

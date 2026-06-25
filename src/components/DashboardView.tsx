@@ -360,47 +360,90 @@ export default function DashboardView({
 
         {smtpInfo && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-            {/* Left Column: Current read settings */}
+            {/* Left Column: Current active channels & parameters */}
             <div className="space-y-2.5 bg-white p-4 rounded-xl border border-slate-200/50">
-              <span className="text-[10px] uppercase font-extrabold text-indigo-600 tracking-wider">Thông số hệ thống đang nhận:</span>
-              <div className="space-y-1.5 text-slate-600 font-medium">
-                <p className="flex justify-between">
-                  <span>Máy chủ (SMTP_HOST):</span>
-                  <span className="font-semibold text-slate-800 font-mono">{smtpInfo.host}</span>
-                </p>
-                <p className="flex justify-between">
-                  <span>Cổng (SMTP_PORT):</span>
-                  <span className="font-semibold text-slate-800 font-mono">{smtpInfo.port}</span>
-                </p>
-                <p className="flex justify-between">
-                  <span>Tài khoản gửi (SMTP_USER):</span>
-                  <span className="font-semibold text-slate-800 font-mono">{smtpInfo.user}</span>
-                </p>
-                <p className="flex justify-between">
-                  <span>Mật khẩu (SMTP_PASS):</span>
-                  <span className="font-semibold text-slate-800 font-mono">{smtpInfo.hasPass ? '••••••••••••••••' : 'Chưa thiết lập'}</span>
-                </p>
-                <p className="flex justify-between">
-                  <span>Hòm thư nhận (RECEIVER_EMAIL):</span>
-                  <span className="font-semibold text-indigo-700 font-mono">{smtpInfo.targetEmail}</span>
-                </p>
+              <span className="text-[10px] uppercase font-extrabold text-indigo-600 tracking-wider">Các kênh liên kết đang nhận dạng:</span>
+              <div className="space-y-3 font-medium">
+                {/* SMTP Status */}
+                <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-100 space-y-1">
+                  <div className="flex justify-between items-center pb-1 border-b border-slate-200/50">
+                    <span className="font-bold text-slate-700 flex items-center gap-1">✉️ Kênh Email (SMTP)</span>
+                    <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${smtpInfo.hasPass ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
+                      {smtpInfo.hasPass ? 'Đã bật' : 'Tắt'}
+                    </span>
+                  </div>
+                  <p className="flex justify-between text-slate-500 text-[11px]">
+                    <span>Tài khoản:</span>
+                    <span className="font-semibold text-slate-700 font-mono">{smtpInfo.user}</span>
+                  </p>
+                  <p className="flex justify-between text-slate-500 text-[11px]">
+                    <span>Địa chỉ nhận:</span>
+                    <span className="font-semibold text-indigo-600 font-mono">{smtpInfo.targetEmail}</span>
+                  </p>
+                </div>
+
+                {/* Resend API Status */}
+                <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-100 space-y-1">
+                  <div className="flex justify-between items-center pb-1 border-b border-slate-200/50">
+                    <span className="font-bold text-slate-700 flex items-center gap-1">🚀 Kênh Email (Resend API)</span>
+                    <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${smtpInfo.hasResend ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
+                      {smtpInfo.hasResend ? 'Sẵn sàng' : 'Chưa bật'}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-500 leading-tight">
+                    {smtpInfo.hasResend 
+                      ? "✓ Đang sử dụng Resend HTTP API. Cực kỳ tối ưu cho Vercel serverless!" 
+                      : "Chưa cấu hình RESEND_API_KEY. Khuyên dùng khi deploy Vercel."}
+                  </p>
+                </div>
+
+                {/* Telegram Bot Status */}
+                <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-100 space-y-1">
+                  <div className="flex justify-between items-center pb-1 border-b border-slate-200/50">
+                    <span className="font-bold text-slate-700 flex items-center gap-1">💬 Kênh Telegram (Báo cáo tức thì)</span>
+                    <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${smtpInfo.hasTelegram ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
+                      {smtpInfo.hasTelegram ? 'Sẵn sàng' : 'Chưa bật'}
+                    </span>
+                  </div>
+                  {smtpInfo.hasTelegram && (
+                    <p className="flex justify-between text-slate-500 text-[11px]">
+                      <span>Chat ID:</span>
+                      <span className="font-semibold text-slate-700 font-mono">{smtpInfo.telegramChatId}</span>
+                    </p>
+                  )}
+                  <p className="text-[11px] text-slate-500 leading-tight">
+                    {smtpInfo.hasTelegram 
+                      ? "✓ Gửi tin nhắn tức thì về tài khoản Telegram của bạn khi có đăng ký mới!" 
+                      : "Chưa cấu hình TELEGRAM_BOT_TOKEN & TELEGRAM_CHAT_ID."}
+                  </p>
+                </div>
               </div>
             </div>
 
-            {/* Right Column: Dynamic Action Advice */}
-            <div className="space-y-2.5 bg-white p-4 rounded-xl border border-slate-200/50">
-              <span className="text-[10px] uppercase font-extrabold text-amber-600 tracking-wider">Lý do lỗi gửi ngoài AI Studio:</span>
-              <ul className="list-disc pl-4 space-y-1 text-slate-600 font-medium text-[11px] leading-relaxed">
-                <li>
-                  <strong className="text-slate-800">Thiếu file cấu hình:</strong> Khi tải code về chạy ở máy cá nhân hoặc deploy nơi khác, file <code className="font-mono bg-slate-100 px-1 rounded text-red-500">.env</code> chưa được tạo hoặc chưa có giá trị thực tế.
-                </li>
-                <li>
-                  <strong className="text-slate-800">Gmail chặn kết nối lạ:</strong> Gmail chỉ cho phép gửi qua SMTP khi bạn sử dụng <strong className="text-indigo-600">Mật khẩu ứng dụng (App Password)</strong> gồm 16 ký tự, mật khẩu Gmail thông thường hoặc bảo mật 2 lớp sẽ bị từ chối.
-                </li>
-                <li>
-                  <strong className="text-slate-800">Cổng 587 bị chặn:</strong> Nhiều nhà cung cấp đám mây (VPS) chặn cổng SMTP 587 theo mặc định. Hãy thử dùng cổng <strong className="text-indigo-600">465</strong>.
-                </li>
-              </ul>
+            {/* Right Column: Alternative solution tips for Vercel */}
+            <div className="space-y-2.5 bg-white p-4 rounded-xl border border-slate-200/50 flex flex-col justify-between">
+              <div>
+                <span className="text-[10px] uppercase font-extrabold text-amber-600 tracking-wider">Khắc phục lỗi gửi Email trên Vercel:</span>
+                <p className="text-[11px] text-slate-600 font-medium leading-relaxed mt-1.5 mb-2">
+                  Khi deploy lên <strong className="text-slate-800">Vercel Serverless</strong>, giao thức SMTP thông thường (port 587/465) thường xuyên bị Vercel chặn để ngăn spam. Hệ thống của bạn đã được nâng cấp hỗ trợ <strong className="text-indigo-600">các kênh thay thế tuyệt vời</strong>:
+                </p>
+                <ul className="list-disc pl-4 space-y-1.5 text-slate-600 font-medium text-[11px] leading-relaxed">
+                  <li>
+                    <strong className="text-indigo-600">Cách 1: Sử dụng Telegram Bot (Khuyên dùng nhất)</strong> - Nhận kết quả khảo sát siêu tốc ngay trên điện thoại, miễn phí 100%, setup cực dễ không lo bị chặn.
+                  </li>
+                  <li>
+                    <strong className="text-indigo-600">Cách 2: Sử dụng Resend API (HTTP POST)</strong> - Gửi email chính thống thông qua API Web của Resend, vượt qua mọi tường lửa chặn cổng SMTP của Vercel.
+                  </li>
+                  <li>
+                    <strong className="text-indigo-600">Cách 3: Tạo App Password (Nếu vẫn dùng Gmail SMTP)</strong> - Phải sử dụng mật khẩu ứng dụng 16 ký tự của Google chứ không dùng mật khẩu Gmail chính.
+                  </li>
+                </ul>
+              </div>
+              <div className="pt-2 border-t border-slate-100">
+                <p className="text-[10px] text-slate-400">
+                  💡 Tất cả các cấu hình này đều được khai báo cực kỳ an toàn qua các biến môi trường (Environment Variables) trong bảng điều khiển Vercel của bạn.
+                </p>
+              </div>
             </div>
           </div>
         )}
@@ -409,33 +452,54 @@ export default function DashboardView({
         <div className="bg-indigo-50/50 border border-indigo-100 p-4 rounded-xl space-y-2.5 text-xs">
           <span className="font-bold text-indigo-950 flex items-center space-x-1">
             <span>⚙️</span>
-            <span>HƯỚNG DẪN THIẾT LẬP GỬI EMAIL KHI CHẠY NGOÀI AI STUDIO (VPS, RENDER, LOCAL...):</span>
+            <span>HƯỚNG DẪN THIẾT LẬP CÁC BIẾN MÔI TRƯỜNG TRÊN VERCEL (CHỌN 1 TRONG 3 CÁCH):</span>
           </span>
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
-            <div className="space-y-1 bg-white p-3 rounded-lg border border-indigo-100/60 shadow-3xs">
-              <span className="font-extrabold text-indigo-700">1. Tạo App Password</span>
-              <p className="text-[11px] text-slate-500 leading-normal">
-                Vào Tài khoản Google → Bảo mật → Xác minh 2 bước → cuộn xuống cùng chọn <strong>Mật khẩu ứng dụng</strong>. Tạo một cái tên bất kỳ và sao chép mã 16 ký tự.
-              </p>
+            <div className="space-y-1 bg-white p-3 rounded-lg border border-indigo-100/60 shadow-3xs flex flex-col justify-between">
+              <div>
+                <span className="font-extrabold text-indigo-700 block mb-0.5">💬 Cách 1: Telegram Bot (Nhanh & Tốt nhất)</span>
+                <p className="text-[11px] text-slate-500 leading-normal">
+                  1. Chat với <code className="bg-slate-100 px-1 rounded font-bold">@BotFather</code> trên Telegram để tạo Bot mới và lấy token.<br/>
+                  2. Chat với <code className="bg-slate-100 px-1 rounded font-bold">@userinfobot</code> để lấy Chat ID cá nhân.<br/>
+                  3. Thêm vào Vercel 2 biến sau:
+                </p>
+              </div>
+              <div className="text-[10px] font-mono bg-slate-50 p-1.5 rounded text-slate-600 mt-2">
+                TELEGRAM_BOT_TOKEN=123:abc...<br/>
+                TELEGRAM_CHAT_ID=987654...
+              </div>
             </div>
             
-            <div className="space-y-1 bg-white p-3 rounded-lg border border-indigo-100/60 shadow-3xs">
-              <span className="font-extrabold text-indigo-700">2. Cấu hình biến môi trường</span>
-              <p className="text-[11px] text-slate-500 leading-normal">
-                Khi deploy ra ngoài (như Render, Vercel, Docker hoặc local), thiết lập trong phần <strong className="text-slate-700">Environment Variables</strong> hoặc file <strong className="font-mono text-slate-700">.env</strong> các biến từ file ví dụ <strong className="font-mono text-slate-700">.env.example</strong>.
-              </p>
+            <div className="space-y-1 bg-white p-3 rounded-lg border border-indigo-100/60 shadow-3xs flex flex-col justify-between">
+              <div>
+                <span className="font-extrabold text-indigo-700 block mb-0.5">🚀 Cách 2: Resend HTTP API (Email)</span>
+                <p className="text-[11px] text-slate-500 leading-normal">
+                  1. Đăng ký tài khoản miễn phí tại <a href="https://resend.com" target="_blank" rel="noreferrer" className="text-indigo-600 underline font-semibold">resend.com</a>.<br/>
+                  2. Tạo một API Key có dạng <code className="bg-slate-100 px-1 rounded font-bold">re_...</code>.<br/>
+                  3. Thêm vào Vercel 2 biến sau:
+                </p>
+              </div>
+              <div className="text-[10px] font-mono bg-slate-50 p-1.5 rounded text-slate-600 mt-2">
+                RESEND_API_KEY=re_abc123...<br/>
+                RECEIVER_EMAIL=hop-thu-nhan-mail@gmail.com
+              </div>
             </div>
             
-            <div className="space-y-1 bg-white p-3 rounded-lg border border-indigo-100/60 shadow-3xs">
-              <span className="font-extrabold text-indigo-700">3. Cách viết đúng trong .env</span>
-              <p className="text-[11px] text-slate-500 font-mono bg-slate-50 p-1.5 rounded leading-normal text-slate-600 text-[10px]">
-                SMTP_HOST=smtp.gmail.com<br />
-                SMTP_PORT=587<br />
-                SMTP_USER=email-cua-ban@gmail.com<br />
-                SMTP_PASS=makhongco-khoang-trang-16ky-tu<br />
-                RECEIVER_EMAIL=email-nhan-ket-qua@gmail.com
-              </p>
+            <div className="space-y-1 bg-white p-3 rounded-lg border border-indigo-100/60 shadow-3xs flex flex-col justify-between">
+              <div>
+                <span className="font-extrabold text-indigo-700 block mb-0.5">✉️ Cách 3: Cấu hình Gmail SMTP chuẩn</span>
+                <p className="text-[11px] text-slate-500 leading-normal">
+                  Nếu bạn vẫn muốn dùng SMTP, hãy chắc chắn đã tạo <strong>Mật khẩu ứng dụng 16 ký tự</strong> trong bảo mật Google và nhập các biến sau:
+                </p>
+              </div>
+              <div className="text-[10px] font-mono bg-slate-50 p-1.5 rounded text-slate-600 mt-2">
+                SMTP_HOST=smtp.gmail.com<br/>
+                SMTP_PORT=587 (hoặc 465)<br/>
+                SMTP_USER=email-cua-ban@gmail.com<br/>
+                SMTP_PASS=makhongco-khoangtrang-16chu<br/>
+                RECEIVER_EMAIL=email-nhan@gmail.com
+              </div>
             </div>
           </div>
         </div>

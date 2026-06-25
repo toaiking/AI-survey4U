@@ -24,24 +24,43 @@ export default function App() {
 
   // Load responses on mount from backend API
   const loadResponses = async () => {
+    const stored = localStorage.getItem('ai_course_survey_responses');
+    let localList: SurveyResponse[] = [];
+    if (stored) {
+      try {
+        localList = JSON.parse(stored);
+      } catch (err) {
+        console.error("Lỗi parse LocalStorage:", err);
+      }
+    }
+
     try {
       const res = await fetch('/api/surveys');
       if (res.ok) {
         const data = await res.json();
-        setResponses(data.responses);
         setSmtpConfigured(data.smtpConfigured);
         setSmtpInfo(data.smtpInfo);
+
+        const backendList: SurveyResponse[] = data.responses || [];
+        const mergedMap = new Map<string, SurveyResponse>();
+        
+        // Add local responses first
+        localList.forEach(r => mergedMap.set(r.id, r));
+        // Add/Overwrite with backend responses
+        backendList.forEach(r => mergedMap.set(r.id, r));
+
+        const mergedList = Array.from(mergedMap.values()).sort((a, b) => 
+          new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+        );
+
+        setResponses(mergedList);
+        localStorage.setItem('ai_course_survey_responses', JSON.stringify(mergedList));
+      } else {
+        setResponses(localList);
       }
     } catch (e) {
-      console.error("Lỗi đọc dữ liệu từ backend API, sử dụng LocalStorage làm dự phòng:", e);
-      const stored = localStorage.getItem('ai_course_survey_responses');
-      if (stored) {
-        try {
-          setResponses(JSON.parse(stored));
-        } catch (err) {
-          console.error("Lỗi parse LocalStorage:", err);
-        }
-      }
+      console.error("Lỗi đọc dữ liệu từ backend API, sử dụng LocalStorage:", e);
+      setResponses(localList);
     }
   };
 
@@ -52,36 +71,38 @@ export default function App() {
   const handleFormSubmit = async (data: Omit<SurveyResponse, 'id' | 'timestamp'>) => {
     setIsSubmitting(true);
     setEmailSendResult(null);
+
+    const newId = `resp-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+    const newResponse: SurveyResponse = {
+      ...data,
+      id: newId,
+      timestamp: new Date().toISOString()
+    };
+
+    // Save locally first for instant visual feedback and 100% offline persistence
+    const updated = [newResponse, ...responses];
+    setResponses(updated);
+    localStorage.setItem('ai_course_survey_responses', JSON.stringify(updated));
+    setCurrentSubmission(newResponse);
+
     try {
       const res = await fetch('/api/surveys', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
+        body: JSON.stringify(newResponse),
       });
       if (res.ok) {
         const result = await res.json();
-        setCurrentSubmission(result.response);
-        setEmailSendResult(result.emailResult || { success: false, reason: "Không nhận được phản hồi trạng thái từ server." });
-        
-        // Refresh survey list from server
+        setEmailSendResult(result.emailResult || { success: false, reason: "Không nhận được trạng thái gửi từ máy chủ." });
         loadResponses();
       } else {
-        throw new Error("Lỗi phản hồi từ server");
+        throw new Error("Máy chủ phản hồi lỗi.");
       }
     } catch (e: any) {
-      console.error("Lỗi gửi khảo sát lên server, sử dụng LocalStorage:", e);
-      const newResponse: SurveyResponse = {
-        ...data,
-        id: `resp-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
-        timestamp: new Date().toISOString()
-      };
-      const updated = [newResponse, ...responses];
-      setResponses(updated);
-      localStorage.setItem('ai_course_survey_responses', JSON.stringify(updated));
-      setCurrentSubmission(newResponse);
+      console.error("Lỗi gửi khảo sát lên server, đang chạy ở chế độ offline máy khách:", e);
       setEmailSendResult({ 
         success: false, 
-        reason: "Hệ thống đang chạy offline chế độ LocalStorage. Không kết nối được server để gửi SMTP." 
+        reason: "Không kết nối được server. Đã lưu kết quả an toàn trên máy khách (LocalStorage)." 
       });
     } finally {
       setIsSubmitting(false);
