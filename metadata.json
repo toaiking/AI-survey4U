@@ -1,0 +1,6 @@
+{
+  "name": "Khảo sát Khóa học AI Thực Tế",
+  "description": "Bảng khảo sát học viên trước khóa học Training 'AI Thực Tế Cho Người Mới - Từ Cơ Bản Đến Tự Động Hóa'.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
